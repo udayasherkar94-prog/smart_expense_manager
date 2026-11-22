@@ -1,0 +1,74 @@
+from decimal import Decimal
+
+from app.models.account import Account
+from app.models.transaction import Income,Expense
+
+
+
+class  TransactionManager:
+
+        def __init__(self,account):
+
+                # edge case
+                if not isinstance(account,Account):
+                        raise TypeError("TransactionManager requires an Account object")
+
+                self.account = account
+
+
+        def add_transaction(self,transaction):
+
+                # Polymorphism
+                # edge case
+                if isinstance(transaction,Income):
+                        return self.account.add_income(transaction)
+
+                elif isinstance(transaction,Expense):
+                        return self.account.add_expense(transaction)
+                else:
+                        raise TypeError("Unsupported transaction type")
+
+
+        def get_all_transactions(self):
+                return self.account.transactions
+
+
+        def calculate_total_income(self):
+
+                total_income = Decimal("0.00")
+
+
+                for transaction in self.get_all_transactions():
+                        if isinstance(transaction,Income):
+                                total_income += transaction.amount
+
+                return total_income
+
+
+        def calculate_total_expenses(self):
+
+                total_expenses = Decimal("0.00")
+
+                for transaction in self.get_all_transactions():
+                    if isinstance(transaction,Expense):    
+                        total_expenses += transaction.amount 
+
+                return total_expenses
+
+
+        def calculate_net_cash_flow(self):
+
+               return (self.calculate_total_income() - self.calculate_total_expenses())
+
+
+        def display_summary(self):
+
+               print("\n ======================== FINANCIAL SUMMARY ==============================")
+
+               print(f"Account Owner :{self.account.owner}")
+               print(f"Current Balance :Rs.{self.account.balance:.2f}")
+               print(f"Total Income :RS{self.calculate_total_income():.2f}")
+               print(f"Total Expenses :Rs. {self.calculate_total_expenses():.2f}")
+               print(f"Net Cash Flow : Rs. {self.calculate_net_cash_flow():.2f}")
+
+               print("=============================================================================")

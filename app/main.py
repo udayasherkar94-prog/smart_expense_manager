@@ -1,65 +1,44 @@
-# from app.models.transaction import Income, Expense
-
-# # Create income object
-
-# salary = Income(30000,"Monthly Salary","Company Salary")
-
-# # Create Expense object
-
-# food = Expense(3000,"Monthly Food","Food")
-
-
-# # Display Transaction details
-
-# print(salary.get_details())
-# print(food.get_details())
-
-
-
-
-
-
 from app.models.account import Account
-from app.models.transaction import Income, Expense
+from app.models.transaction import Income,Expense
+from app.services.transaction_manager import TransactionManager
 
 
-# Create an account
+# current account
 account = Account("Ajit")
 
-# Create income transaction
-salary = Income(
-    30000,
-    "Monthly Salary",
-    "Company Salary"
-)
+# Create transaction manager
+manager = TransactionManager(account)
+
+# Create income transactions
+
+salary = Income(30000,"Monthly Salary","Company Salary")
+
+freelance = Income(5000,"Freelance Project","Freelancing")
 
 # Create expense transactions
-food = Expense(
-    3000,
-    "Monthly Food",
-    "Food"
-)
 
-travel = Expense(
-    2000,
-    "Travel Expenses",
-    "Transportation"
-)
+food = Expense(3000,"Monthly Expenses","Food")
+travel = Expense(2000,"Travel Expenses","Transportation")
+shopping = Expense(1500,"Shopping","Personal")
 
 
-# Add transactions to account
-print(account.add_income(salary))
-print(account.add_expense(food))
-print(account.add_expense(travel))
+# Add all transactions through the manager
+manager.add_transaction(salary)
+manager.add_transaction(freelance)
 
 
-# Display account information
-print("\nAccount Owner:", account.owner)
-print("Current Balance:", account.balance)
-
+manager.add_transaction(food)
+manager.add_transaction(travel)
+manager.add_transaction(shopping)
 
 # Display transaction history
-print("\nTransaction History:")
-account.get_transaction_history()
+print("\n========== TRANSACTION HISTORY ==========")
+
+for transaction in manager.get_all_transactions():
+    print(transaction.get_details())
+
+
+# Display financial summary
+manager.display_summary()
 
 
