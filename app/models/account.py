@@ -8,18 +8,18 @@ class Account:
 
     def __init__(self, owner, initial_balance=0):
 
+        # owner must be string type and not in empty string ("")
         if not isinstance(owner, str) or not owner.strip():
             raise ValueError("Account owner cannot be empty")
 
         self.owner = owner.strip()
 
-        self.__balance = self._validate_amount(
-            initial_balance,
-            allow_zero=True
-        )
+        self.__balance = self._validate_amount( initial_balance,allow_zero=True)
 
         # Store all income and expense objects
         self.__transactions = []
+
+
 
     def _validate_amount(self, amount, allow_zero=False):
 
@@ -27,6 +27,7 @@ class Account:
             amount = Decimal(str(amount))
         except (InvalidOperation, ValueError):
             raise ValueError("Amount must be a valid number")
+        
 
         if not amount.is_finite():
             raise ValueError("Amount must be a finite number")
@@ -39,14 +40,19 @@ class Account:
 
         return amount
 
+    
+
     @property
     def balance(self):
         return self.__balance
+    
 
     @property
     def transactions(self):
         # Return a tuple so callers cannot modify our list
         return tuple(self.__transactions)
+
+    
 
     def deposit(self, amount):
 
@@ -55,6 +61,8 @@ class Account:
         self.__balance += amount
 
         return f"Deposit successful. Balance: Rs. {self.__balance:.2f}"
+
+    
 
     def withdraw(self, amount):
 
@@ -67,6 +75,9 @@ class Account:
 
         return f"Withdrawal successful. Balance: Rs. {self.__balance:.2f}"
 
+
+    
+
     def add_income(self, income):
 
         if not isinstance(income, Income):
@@ -78,6 +89,8 @@ class Account:
 
         return f"Income added: {income.get_details()}"
 
+    
+
     def add_expense(self, expense):
 
         if not isinstance(expense, Expense):
@@ -88,6 +101,8 @@ class Account:
         self.__transactions.append(expense)
 
         return f"Expense added: {expense.get_details()}"
+
+    
 
     def get_transaction_history(self):
 

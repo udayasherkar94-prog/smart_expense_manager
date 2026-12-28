@@ -61,6 +61,34 @@ class  TransactionManager:
                return (self.calculate_total_income() - self.calculate_total_expenses())
 
 
+
+
+        
+        def filter_expenses_by_category(self, category_name):
+
+                matching_expenses = []
+
+                for transaction in self.get_all_transactions():
+
+                        if isinstance(transaction, Expense):
+
+                                if transaction.category.name.lower() == category_name.lower():
+                                        matching_expenses.append(transaction)
+
+                return matching_expenses
+
+        def calculate_category_expense(self, category_name):
+
+                total = Decimal("0.00")
+
+                expenses = self.filter_expenses_by_category(category_name)
+
+                for expense in expenses:
+                        total += expense.amount
+
+                return total
+                
+
         def display_summary(self):
 
                print("\n ======================== FINANCIAL SUMMARY ==============================")
