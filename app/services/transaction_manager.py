@@ -1,5 +1,5 @@
 from decimal import Decimal
-
+from datetime import datetime
 from app.models.account import Account
 from app.models.transaction import Income,Expense
 
@@ -89,6 +89,57 @@ class  TransactionManager:
                 return total
                 
 
+
+        def filter_transactions_by_month(self,month,year):
+
+                if not 1<=month <=12:
+                        raise ValueError("Month must be between 1 and 12")
+
+                if year < 1:
+                        raise ValueError("Ivalid Year")
+
+                matching_transactions = []
+
+
+                for transaction in self.get_all_transactions():
+                        transaction_date = transaction.transaction_date
+
+
+                        if (transaction_date.month == month and transaction_date.year == year):
+                                matching_transactions.append(transaction)
+
+                return matching_transactions
+        
+
+        def calculate_monthly_income(self,month,year):
+                total_income = Decimal("0.00")
+
+
+                transactions = self.filter_transactions_by_month(month,year)
+
+                for transaction in transactions:
+
+                        if isinstance(transaction,Income):
+                                total_income +=transaction.amount
+
+                return total_income
+
+
+        def calculate_monthly_expenses(self,month,year):
+
+                total_expenses = Decimal("0.00")
+
+                transactions = self.filter_transactions_by_month(month,year)
+
+                for transaction in transactions:
+
+                        if isinstance(transaction,Expense):
+                                total_expenses += transaction.amount
+
+                return total_expenses
+                                        
+
+        
         def display_summary(self):
 
                print("\n ======================== FINANCIAL SUMMARY ==============================")
