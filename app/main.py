@@ -4,87 +4,88 @@ from datetime import datetime
 from app.models.account import Account
 from app.models.transaction import Income, Expense
 from app.models.category import Category
+from app.models.budget import Budget
 from app.services.transaction_manager import TransactionManager
 
 
-# Create account and manager
+# Create account and transaction manager
 account = Account("Ajit")
 manager = TransactionManager(account)
 
 
-# Create categories
+# Create expense categories
 food_category = Category("Food", "EXPENSE")
 travel_category = Category("Travel", "EXPENSE")
+shopping_category = Category("Shopping", "EXPENSE")
 
 
-# Create income transactions
-salary_dec = Income(
+# Create income
+salary = Income(
     30000,
-    "December Salary",
+    "Monthly Salary",
     "Company Salary",
     datetime(2026, 12, 1)
 )
 
-salary_jan = Income(
-    35000,
-    "January Salary",
-    "Company Salary",
-    datetime(2027, 1, 1)
-)
 
-
-# Create expense transactions
-food_dec = Expense(
+# Create expenses
+food = Expense(
     3000,
-    "December Food",
+    "Monthly Food",
     food_category,
     datetime(2026, 12, 5)
 )
 
-travel_dec = Expense(
-    2000,
-    "December Travel",
-    travel_category,
+food_extra = Expense(
+    500,
+    "Snacks",
+    food_category,
     datetime(2026, 12, 10)
 )
 
-food_jan = Expense(
-    4000,
-    "January Food",
-    food_category,
-    datetime(2027, 1, 5)
+travel = Expense(
+    2000,
+    "Travel Expenses",
+    travel_category,
+    datetime(2026, 12, 12)
+)
+
+shopping = Expense(
+    2500,
+    "Shopping",
+    shopping_category,
+    datetime(2026, 12, 15)
 )
 
 
 # Add transactions
-manager.add_transaction(salary_dec)
-manager.add_transaction(salary_jan)
-
-manager.add_transaction(food_dec)
-manager.add_transaction(travel_dec)
-manager.add_transaction(food_jan)
-
-
-# Display December report
-month = 1
-year = 2027
-
-print("\n========== DECEMBER FINANCIAL REPORT ==========")
-
-transactions = manager.filter_transactions_by_month(month, year)
-
-for transaction in transactions:
-    print(transaction.get_details())
+manager.add_transaction(salary)
+manager.add_transaction(food)
+manager.add_transaction(food_extra)
+manager.add_transaction(travel)
+manager.add_transaction(shopping)
 
 
-print("\nMonthly Income:",
-      manager.calculate_monthly_income(month, year))
+# Create monthly budgets
+food_budget = Budget(food_category, 5000, 12, 2026)
+travel_budget = Budget(travel_category, 3000, 12, 2026)
+shopping_budget = Budget(shopping_category, 2000, 12, 2026)
 
-print("Monthly Expenses:",
-      manager.calculate_monthly_expenses(month, year))
 
-print(
-    "Net Cash Flow:",
-    manager.calculate_monthly_income(month, year)
-    - manager.calculate_monthly_expenses(month, year)
-)
+# Store budgets in a list
+budgets = [food_budget, travel_budget, shopping_budget]
+
+
+# Display budget report
+print("\n========== MONTHLY BUDGET REPORT ==========")
+
+for budget in budgets:
+
+    report = manager.get_budget_status(budget)
+
+    print(f"\nCategory: {report['category']}")
+    print(f"Budget: Rs. {report['budget']:.2f}")
+    print(f"Spent: Rs. {report['spent']:.2f}")
+    print(f"Remaining: Rs. {report['remaining']:.2f}")
+    print(f"Utilization: {report['utilization']:.2f}%")
+    print(f"Status: {report['status']}")

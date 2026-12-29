@@ -2,6 +2,7 @@ from decimal import Decimal
 from datetime import datetime
 from app.models.account import Account
 from app.models.transaction import Income,Expense
+from app.models.budget import Budget
 
 
 
@@ -139,7 +140,69 @@ class  TransactionManager:
                 return total_expenses
                                         
 
+
+        def calculate_category_expense_for_month(self,category_name,month,year):
+
+                total = Decimal("0.00")
+
+                transactions = self.filter_transactions_by_month(month,year)
+
+                for transaction in transactions:
+
+                        if isinstance in transactions:
+
+                                if isinstance(transaction,Expense):
+                                        if transaction.category.name.lower() == category_name.lower():
+                                                total +=transaction.amount
+
+                return total
+
+
+
+        def get_budget_status(self,budget):
+
+                if not isinstance(budget,Budget):
+                        raise TypeError("Expected a Budget object")
+
+                spent = self.calculate_category_expense_for_month(budget.category.name,budget.month,budget.year)
+
+                remaining = budget.amount - spent
+
+                utilization = (spent/budget.amount)*Decimal("100")
+
+
+                if spent > budget.amount:
+                        status = "EXCEEDED"
+                elif spent == budget.amount:
+                        status = "FULL USED"
+                else:
+                        status = "WITHIN BUDGET"
+
+
+                return {
+                        "category":budget.category.name,
+                        "budget":budget.amount,
+                        "spent":spent,
+                        "remaining":remaining,
+                        "utilization":utilization,
+                        "status":status
+                }                                                        
         
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         def display_summary(self):
 
                print("\n ======================== FINANCIAL SUMMARY ==============================")
