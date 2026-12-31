@@ -1,72 +1,43 @@
 
-from decimal import Decimal, InvalidOperation
-
 from app.models.transaction import Income, Expense
+from app.core.validators import validate_string, validate_decimal
 
 
 class Account:
-
     def __init__(self, owner, initial_balance=0):
 
-        # owner must be string type and not in empty string ("")
-        if not isinstance(owner, str) or not owner.strip():
-            raise ValueError("Account owner cannot be empty")
+        # Validate account owner
+        self.owner = validate_string(owner, "Account owner")
 
-        self.owner = owner.strip()
+        # Validate initial balance (zero is allowed)
+        self.__balance = validate_decimal(
+            initial_balance,
+            "Initial balance",
+            allow_zero=True
+        )
 
-        self.__balance = self._validate_amount( initial_balance,allow_zero=True)
-
-        # Store all income and expense objects
+        # Store account transactions
         self.__transactions = []
-
-
-
-    def _validate_amount(self, amount, allow_zero=False):
-
-        try:
-            amount = Decimal(str(amount))
-        except (InvalidOperation, ValueError):
-            raise ValueError("Amount must be a valid number")
-        
-
-        if not amount.is_finite():
-            raise ValueError("Amount must be a finite number")
-
-        if allow_zero:
-            if amount < 0:
-                raise ValueError("Balance cannot be negative")
-        elif amount <= 0:
-            raise ValueError("Amount must be greater than zero")
-
-        return amount
-
-    
 
     @property
     def balance(self):
         return self.__balance
-    
 
     @property
     def transactions(self):
-        # Return a tuple so callers cannot modify our list
-        return tuple(self.__transactions) 
-
-    
+        return tuple(self.__transactions)
 
     def deposit(self, amount):
 
-        amount = self._validate_amount(amount)
+        amount = validate_decimal(amount, "Deposit amount")
 
         self.__balance += amount
 
         return f"Deposit successful. Balance: Rs. {self.__balance:.2f}"
 
-    
-
     def withdraw(self, amount):
 
-        amount = self._validate_amount(amount)
+        amount = validate_decimal(amount, "Withdrawal amount")
 
         if amount > self.__balance:
             raise ValueError("Insufficient account balance")
@@ -75,21 +46,15 @@ class Account:
 
         return f"Withdrawal successful. Balance: Rs. {self.__balance:.2f}"
 
-
-    
-
     def add_income(self, income):
 
         if not isinstance(income, Income):
             raise TypeError("Expected an Income object")
 
         self.deposit(income.amount)
-
         self.__transactions.append(income)
 
         return f"Income added: {income.get_details()}"
-
-    
 
     def add_expense(self, expense):
 
@@ -97,12 +62,9 @@ class Account:
             raise TypeError("Expected an Expense object")
 
         self.withdraw(expense.amount)
-
         self.__transactions.append(expense)
 
         return f"Expense added: {expense.get_details()}"
-
-    
 
     def get_transaction_history(self):
 

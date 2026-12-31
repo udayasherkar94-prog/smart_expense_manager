@@ -1,19 +1,28 @@
 
+from app.core.validators import validate_string
+
+
 class Category:
 
     VALID_TYPES = ("INCOME", "EXPENSE")
 
     def __init__(self, name, category_type):
 
-        if not isinstance(name, str) or not name.strip():
-            raise ValueError("Category name cannot be empty")
+        # Validate category name
+        name = validate_string(name, "Category name")
 
-        category_type = category_type.upper()
+        # Validate and normalize category type
+        category_type = validate_string(
+            category_type,
+            "Category type"
+        ).upper()
 
         if category_type not in self.VALID_TYPES:
-            raise ValueError("Category type must be INCOME or EXPENSE")
+            raise ValueError(
+                "Category type must be INCOME or EXPENSE"
+            )
 
-        self.name = name.strip().title()
+        self.name = name.title()
         self.category_type = category_type
 
     def __str__(self):
